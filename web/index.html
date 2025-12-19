@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>JAVA SYSTEM</title>
+    <style>
+        body {
+            background-color: #000;
+            color: #00ff41;
+            font-family: 'Courier New', Courier, monospace;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            user-select: none;
+        }
+
+        .terminal {
+            border: 2px solid #00ff41;
+            padding: 10px;
+            width: 300px;
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.1);
+            background: #000;
+        }
+
+        .header {
+            text-align: center;
+            border-bottom: 2px dashed #00ff41;
+            padding-bottom: 5px;
+            margin-bottom: 15px;
+            letter-spacing: 2px;
+        }
+
+        #screen {
+            background: #001100;
+            border: 1px solid #00ff41;
+            color: #00ff41;
+            padding: 15px;
+            text-align: right;
+            font-size: 32px;
+            margin-bottom: 15px;
+            min-height: 40px;
+            text-shadow: 0 0 5px #00ff41;
+        }
+
+        .matrix {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        button {
+            background: #000;
+            border: 1px solid #003300;
+            color: #008800;
+            padding: 15px 0;
+            font-family: inherit;
+            font-size: 18px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #002200;
+            color: #00ff41;
+            border-color: #00ff41;
+            box-shadow: 0 0 8px #00ff41;
+        }
+
+        button:active {
+            background: #00ff41;
+            color: black;
+        }
+
+        .big-btn {
+            grid-column: span 2;
+        }
+
+        .danger {
+            color: #ff3333;
+            border-color: #550000;
+        }
+
+        .danger:hover {
+            color: #ff0000;
+            border-color: #ff0000;
+            box-shadow: 0 0 8px #ff0000;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="terminal">
+        <div class="header">JAVA_CALC_V2.0</div>
+        <div id="screen">0</div>
+        <div class="matrix">
+            <button onclick="sci('sin')">SIN</button>
+            <button onclick="sci('cos')">COS</button>
+            <button onclick="sci('tan')">TAN</button>
+            <button class="danger" onclick="clr()">CLR</button>
+
+            <button onclick="sci('asin')">ASI</button>
+            <button onclick="sci('acos')">ACO</button>
+            <button onclick="sci('atan')">ATA</button>
+            <button onclick="setOp('div')">/</button>
+
+            <button onclick="n(7)">7</button>
+            <button onclick="n(8)">8</button>
+            <button onclick="n(9)">9</button>
+            <button onclick="setOp('mul')">*</button>
+
+            <button onclick="n(4)">4</button>
+            <button onclick="n(5)">5</button>
+            <button onclick="n(6)">6</button>
+            <button onclick="setOp('sub')">-</button>
+
+            <button onclick="n(1)">1</button>
+            <button onclick="n(2)">2</button>
+            <button onclick="n(3)">3</button>
+            <button onclick="setOp('add')">+</button>
+
+            <button onclick="sci('square')">SQ</button>
+            <button onclick="n(0)">0</button>
+            <button class="big-btn" onclick="run()">ENTER</button>
+        </div>
+    </div>
+    <script>
+        let cur = "";
+        let prev = "";
+        let op = null;
+        let reset = false;
+        const scr = document.getElementById('screen');
+
+        function d() { scr.innerText = cur || "0"; }
+
+        function n(v) {
+            if (reset) { cur = ""; reset = false; }
+            cur += v; d();
+        }
+
+        function setOp(o) {
+            if (cur === "") return;
+            if (prev !== "") run();
+            op = o;
+            prev = cur;
+            cur = "";
+        }
+
+        function clr() { cur = ""; prev = ""; op = null; d(); }
+
+        async function sci(o) {
+            if (cur === "") return;
+            scr.innerText = "WAIT...";
+            try {
+                let r = await fetch(`/api?op=${o}&v1=${cur}&v2=0`);
+                cur = await r.text();
+            } catch (e) { cur = "ERR"; }
+            reset = true; d();
+        }
+
+        async function run() {
+            if (!op || !prev || !cur) return;
+            scr.innerText = "PROC...";
+            try {
+                let r = await fetch(`/api?op=${op}&v1=${prev}&v2=${cur}`);
+                cur = await r.text();
+                prev = ""; op = null;
+            } catch (e) { cur = "ERR"; }
+            reset = true; d();
+        }
+    </script>
+</body>
+
+</html>
